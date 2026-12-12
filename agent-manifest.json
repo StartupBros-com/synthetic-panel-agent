@@ -5,7 +5,7 @@
       "name": "synthetic_panel",
       "front_man": "panel_moderator",
       "hocon": "./synthetic_panel.network.json",
-      "description": "Compare two or three versions of a headline, subject line or offer with three synthetic personas, scored in your browser with Semantic Similarity Rating.",
+      "description": "Compare two or three versions of a headline, subject line or offer with three synthetic personas, scored in your browser with Semantic Similarity Rating. Start with 'Interview only:' for reactions without scores.",
       "tags": [
         "agentified-website"
       ],
