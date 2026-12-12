@@ -2,6 +2,7 @@
 // The page's buttons and the assistant's website_* tools (site-actions.js) call the same
 // methods, so both follow one set of rules.
 import { scoreDetailed, LIMITS, STIMULUS_TYPES } from "./scoring-service.mjs";
+import { readDecision } from "./decision.mjs";
 
 // The three personas of synthetic-panel's personas.example.yaml. The agents' prompts come
 // from that file (scripts/persona-prompts.py); the tests check these names against it.
@@ -122,7 +123,7 @@ export class Panel {
     }
     input.value = "Run the panel on the versions I saved on the page.";
     input.focus();
-    this.byId("form-status").textContent = `Saved ${result.variants.length} versions. Press Send in the chat to run the panel on your AI key.`;
+    this.byId("form-status").textContent = `Saved ${result.variants.length} versions. Nothing sent yet. Connect your provider in AI model settings if needed, then press Send in the chat.`;
     return result;
   }
 
@@ -191,6 +192,7 @@ export class Panel {
 
     this.byId("results-source").textContent = source;
     this.byId("results-kind").textContent = `${STIMULUS_LABELS[handoff.stimulus_type] ?? handoff.stimulus_type}, ${ids.length} versions, ${personaIds.length} personas, ${full.n_samples} reaction${full.n_samples === 1 ? "" : "s"} each.`;
+    this.renderDecision(detailed, label, personaName);
     const verdict = this.byId("results-verdict");
     verdict.textContent = result.verdict === "comparable"
       ? "Comparable: every reaction was usable, so the versions can be ranked against each other."
@@ -250,6 +252,57 @@ export class Panel {
     this.byId("results").hidden = false;
   }
 
+  renderDecision(detailed, label, personaName) {
+    const decision = readDecision(detailed);
+    const test = this.el("div", decision.kind === "invalid" ? "experiment warn" : "experiment");
+    test.append(this.el("p", "eyebrow", "Next experiment"));
+    const target = this.byId("results-decision");
+    if (decision.kind === "invalid") {
+      test.append(
+        this.el("h3", "decision-title", "Run it again before choosing."),
+        this.el("p", "", "Use the same versions and get a complete, independent reaction from every persona for each version. Treat the scores below as diagnostics only."),
+      );
+      target.replaceChildren(test);
+      return;
+    }
+
+    const { kind, leadId, secondId, gap, dissent, testIds } = decision;
+    const { per_variant: variants } = detailed.full;
+    const headline = kind === "tie" ? "Tied at two decimals." :
+      kind === "close" ? "Too close to pick from this run." : "Start with the higher-scoring version.";
+    const comparison = kind === "tie" ? "The top scores match at two decimals." :
+      `${label(leadId)} scored ${gap.toFixed(2)} points above ${label(secondId)} on the 1–5 scale in this run.`;
+    test.append(this.el("h3", "decision-title", headline), this.el("p", "", comparison));
+    const copies = this.el("dl", "decision-copies");
+    for (const id of testIds) {
+      copies.append(this.el("dt", "", label(id)), this.el("dd", "", variants[id].copy));
+    }
+    test.append(copies, this.el("p", "next-step", "Show each real reader just one of these versions, in the same context. Ask what it promises and what would stop them taking the next step."));
+    if (!dissent) {
+      target.replaceChildren(test);
+      return;
+    }
+
+    const evidence = this.el("aside", "decision-evidence");
+    evidence.append(
+      this.el("p", "eyebrow", "Where the panel disagreed"),
+      this.el("h3", "", `${personaName(dissent.personaId)} leaned the other way`),
+      this.el("p", "", `${label(secondId)} scored ${dissent.otherScore.toFixed(2)} for this persona; ${label(leadId)} scored ${dissent.leadingScore.toFixed(2)}.`),
+    );
+    const quote = this.el("blockquote", "", dissent.reaction);
+    if (dissent.reaction.length > 260) {
+      const words = dissent.reaction.slice(0, 240);
+      const sentence = words.lastIndexOf(". ") + 1;
+      const end = sentence > 100 ? sentence : words.lastIndexOf(" ");
+      const more = this.el("details", "");
+      more.append(this.el("summary", "", "Read the full AI reaction"), quote);
+      const excerpt = words.slice(0, end > 0 ? end : words.length);
+      evidence.append(this.el("blockquote", "", excerpt.endsWith(".") ? excerpt : `${excerpt}…`), more);
+    } else evidence.append(quote);
+    evidence.append(this.el("p", "muted", `AI reaction to ${label(leadId)}, not a customer quote.`));
+    target.replaceChildren(test, evidence);
+  }
+
   /**
    * Put the saved state into the form fields.
    */
@@ -267,8 +320,27 @@ export class Panel {
   wire() {
     this.byId("save-versions").addEventListener("click", () => this.saveFromForm());
     this.byId("ask-panel").addEventListener("click", () => this.askPanel());
-    this.byId("sample-button").addEventListener("click", () => {
-      this.scoreSample().catch((error) => console.error("Sample scoring failed", error));
+    this.byId("sample-button").addEventListener("click", async () => {
+      const status = this.byId("score-status");
+      status.textContent = "Loading saved reactions…";
+      try {
+        const result = await this.scoreSample();
+        if (result.ok) this.byId("results-heading").focus();
+      } catch {
+        status.textContent = "Scoring failed. Check your connection and try the sample again.";
+      }
+    });
+    this.byId("copy-network").addEventListener("click", async () => {
+      const input = this.byId("network-url");
+      const status = this.byId("network-status");
+      try {
+        await navigator.clipboard.writeText(input.value);
+        status.textContent = "Network URL copied.";
+      } catch {
+        input.focus();
+        input.select();
+        status.textContent = "Network URL selected. Copy it from the field.";
+      }
     });
   }
 

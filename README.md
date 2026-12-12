@@ -15,6 +15,14 @@ action bridge as a read open to every origin: a caller's runtime opens
 `bridge/action-bridge.html` in a hidden frame, and the reactions are scored there, with the
 model and onnxruntime-web served from this site.
 
+For an unscored interview, start the request itself with `Interview only:` and supply
+two or three versions and their type. For example: `Interview only: Compare these email
+subjects: "Reserve a library study room for free" and "A quiet desk is waiting at the
+library".` This asks for labelled reactions without a website action. It still uses the
+caller's model. This is a request to the moderator, not a security boundary. For scoring,
+use the bridge-capable runtime pinned below; the launch runtime treats the scorer as a
+REST tool without a URL.
+
 ## What the scores mean
 
 Directional only. Use the ranking to compare the versions tested in one run, with the same
@@ -26,13 +34,14 @@ paper's own anchors, products and models, not with this site's.
 
 ## Credits
 
-- Scoring method and personas: [synthetic-panel](https://github.com/StartupBros-com/synthetic-panel)
-  (MIT), ported to JavaScript and checked against its Python output.
-- SSR: B. F. Maier et al., "LLMs Reproduce Human Purchase Intent via Semantic Similarity
-  Elicitation of Likert Ratings", arXiv:2510.08338, 2025.
+- Scoring implementation, personas, anchors and sample data: our earlier [synthetic-panel](https://github.com/StartupBros-com/synthetic-panel)
+  (MIT). The JavaScript port was checked against its Python output.
+- Research: B. F. Maier et al., [LLMs Reproduce Human Purchase Intent via Semantic Similarity
+  Elicitation of Likert Ratings](https://arxiv.org/abs/2510.08338v3), 2025 preprint. See
+  [the shared credits](NOTICE.txt) for the browser work and third-party components.
 - Agent runtime: `runtime/` from
   [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) at
-  commit 29a42261, unchanged (Apache-2.0, `runtime/LICENSE.txt`).
+  commit 0fcb1164e6bc8e0e24378d93226002e929231d9a, unchanged (Apache-2.0, `runtime/LICENSE.txt`).
 - Embedding model: all-MiniLM-L6-v2, ONNX export by Xenova (Apache-2.0, see
   `models/Xenova/all-MiniLM-L6-v2/NOTICE.txt`).
 - transformers.js 4.3.2 (Apache-2.0) and onnxruntime-web (MIT), in `vendor/` with their
