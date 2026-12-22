@@ -1,0 +1,99 @@
+{
+  "about": "Clicks per 1,000 views, averaged over the stories in test.json. advised: the chatbot's pick, moved to the panel's top headline when that leads by 10% or more. gain_95: the 95% range of what that added, over resampled stories. again: the chatbot's own choice after a second look at its pick. asked: its own choice after the same second look with the panel's answer in front of it.",
+  "stories": 1701,
+  "random": 11.9668,
+  "best": 15.8882,
+  "panel": 13.7505,
+  "chatbots": [
+    {
+      "name": "OpenAI Codex",
+      "alone": 13.5824,
+      "advised": 13.9392,
+      "gain_95": [
+        0.19,
+        0.52
+      ],
+      "again": 13.3034,
+      "asked": 13.9329,
+      "asked_over_again_95": [
+        0.43,
+        0.82
+      ],
+      "asked_over_alone_95": [
+        0.17,
+        0.52
+      ]
+    },
+    {
+      "name": "Claude Opus",
+      "alone": 13.5135,
+      "advised": 13.8627,
+      "gain_95": [
+        0.19,
+        0.5
+      ],
+      "again": 13.4903,
+      "asked": 13.9174,
+      "asked_over_again_95": [
+        0.28,
+        0.57
+      ],
+      "asked_over_alone_95": [
+        0.27,
+        0.54
+      ]
+    },
+    {
+      "name": "Claude Sonnet",
+      "alone": 12.97,
+      "advised": 13.8289,
+      "gain_95": [
+        0.67,
+        1.05
+      ],
+      "again": 13.0632,
+      "asked": 13.7799,
+      "asked_over_again_95": [
+        0.55,
+        0.89
+      ],
+      "asked_over_alone_95": [
+        0.65,
+        0.98
+      ]
+    },
+    {
+      "name": "Claude Haiku",
+      "alone": 12.5026,
+      "advised": 13.712,
+      "gain_95": [
+        1.0,
+        1.42
+      ],
+      "again": 12.5797,
+      "asked": 13.7013,
+      "asked_over_again_95": [
+        0.9,
+        1.35
+      ],
+      "asked_over_alone_95": [
+        0.98,
+        1.42
+      ]
+    }
+  ],
+  "first_scoring": {
+    "engine": "Node 24, onnxruntime-node, x86",
+    "panel": 13.73,
+    "advised": {
+      "OpenAI Codex": 13.95,
+      "Claude Opus": 13.86,
+      "Claude Sonnet": 13.8,
+      "Claude Haiku": 13.71
+    }
+  },
+  "simulated_readers": {
+    "right_percent": 45,
+    "pairs": 116
+  }
+}

@@ -3,10 +3,10 @@
   "exports": [
     {
       "network": "synthetic_panel",
-      "front_man": "panel_moderator",
+      "front_man": "panel_host",
       "aliases": [
         "synthetic_panel",
-        "panel_moderator"
+        "panel_host"
       ],
       "url": "synthetic_panel"
     }

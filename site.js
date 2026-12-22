@@ -1,8 +1,8 @@
+// Changed by StartupBros from the starter template in cognizant-ai-labs/agentic-web (Apache-2.0, runtime/LICENSE.txt).
 // Mounts the assistant inside the existing page. Load it with:
 //   <script type="module" src="site.js"></script>
 // The page needs the mount markup from assistant-section.html.
-// Nothing here needs the page object: the panel has no irreversible action, so no dialog
-// details are needed.
+// None of this site's actions is irreversible, so no dialog words are needed.
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -15,7 +15,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "Give me two or three versions of a headline, subject line or offer, or ask me to run the panel on the versions saved on the page. Three synthetic personas react to each one, and the page scores their reactions.";
+  static GREETING = "Paste two or more headlines, or a story. I will tell you which headline to run.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after
@@ -39,15 +39,16 @@ export class AssistantMount {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
+      // Name the chat's own controls for the challenge's Stage One browser.
+      for (const id of ["input", "send", "key"]) {
+        document.querySelector("#agent-app #ns-" + id)?.setAttribute("data-agent-check", id);
+      }
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
-      // Without a key the chat cannot answer yet. This is the same test as the
-      // runtime's "API key required" badge in runtime/ui.js.
-      const needsKey = !booted.engine.mockLLM
-        && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
+      const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."
         : "Assistant connected to this page.";
@@ -61,6 +62,19 @@ export class AssistantMount {
       console.error("Assistant startup failed", error);
       return null;
     }
+  }
+
+  /**
+   * Tell whether the chat needs the visitor's key before it can answer. This is the same
+   * test as the runtime's "API key required" badge in runtime/ui.js.
+   *
+   * :param engine: The runtime's engine.
+   * :return: True when the site uses a real model, does not pay for it, and has no key.
+   */
+  static needsKey(engine) {
+    return !engine.mockLLM
+      && !engine.publisherFundedLLM
+      && (!engine.byokKey || engine.byokKey === "demo");
   }
 
   /**
@@ -122,7 +136,7 @@ export class AssistantMount {
    *
    * :param info: What the card shows, such as the partner's label and host and the request.
    * :return: The card's answer, unchanged: "allow", "always" or "decline". The runtime
-   *   allows the call when this returns nothing.
+   *   declines the call when this returns anything else.
    */
   static async consent(info) {
     // defaultConsent() adds the card at once. The card has no role, and the stylesheet

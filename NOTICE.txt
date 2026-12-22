@@ -1,31 +1,45 @@
-Synthetic Panel and the Saturday Cycles newsletter example
+Synthetic Panel: credits and licenses
 
-Research
-Benjamin F. Maier et al., “LLMs Reproduce Human Purchase Intent via Semantic
-Similarity Elicitation of Likert Ratings” (2025), https://arxiv.org/abs/2510.08338v3.
-The authors introduced Semantic Similarity Rating. Their results concern
-personal-care surveys, not these headlines, email subjects or booking rates.
+The site's own code is MIT (LICENSE). Everything below keeps its own license.
 
-Prior work
-https://github.com/StartupBros-com/synthetic-panel
-The Python implementation, example personas, anchor statements and sample
-run predate the browser project. Both sites include the sample data. See
-synthetic-panel.LICENSE.txt for the original project's MIT notice.
+Headline tests
+The game, the final test (data/test.json), the training data and the results all come from the
+Upworthy Research Archive, https://osf.io/jd64p/, CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). J. Nathan Matias, Kevin Munger, Marianne Aubin
+Le Quere and Charles Ebersole, "The Upworthy Research Archive, a time series of 32,487
+experiments in U.S. media", Scientific Data 8, 195 (2021),
+https://doi.org/10.1038/s41597-021-00934-7, with the Author Correction
+https://doi.org/10.1038/s41597-024-03600-w.
+Our changes: we kept tests where only the headline differed, every headline had at least 1,000
+views and traffic was split evenly, dropped the dates named in the correction, kept one test per
+story in data/test.json, and tidied spaces and HTML entities in the headlines. The chatbots' picks
+and the panel's scores are ours. The archive's authors have not reviewed or endorsed this site.
 
-Built for the Open Agentic Web Challenge
-The browser port, page controls, interview network, shared scoring operation,
-newsletter editor and comparison of two saved interview sets. Saturday Cycles
-is fictional. AI reactions aren't customer responses.
+Reader model (models/reader-judge)
+Fine-tuned by us from intfloat/e5-small-v2 (MIT, https://huggingface.co/intfloat/e5-small-v2,
+revision ffb93f3bd4047442299a41ebb6fa998a38507c52; Liang Wang et al., "Text Embeddings by
+Weakly-Supervised Contrastive Pre-training", https://arxiv.org/abs/2212.03533) on the tests
+above. Its license text is in LICENSE-e5-small-v2.txt. Training and export code is in training/.
 
-Third-party software
-Both sites include the unmodified browser runtime from
-https://github.com/cognizant-ai-labs/agentic-web/tree/0fcb1164e6bc8e0e24378d93226002e929231d9a/skills/agentify-website
-(Apache-2.0, runtime/LICENSE.txt). The panel also uses that project's
-assistant.css and bridge/action-bridge.html, and adapts its page templates
-and action wiring for copy testing.
+Email test, mentioned on the page
+98 published subject-line tests, used only to find out that the panel should refuse them. No data
+from them is on this site.
 
-Only the panel distributes the scoring dependencies:
-- Xenova/all-MiniLM-L6-v2, ONNX export of sentence-transformers/all-MiniLM-L6-v2
-  (Apache-2.0, models/Xenova/all-MiniLM-L6-v2/NOTICE.txt and adjacent LICENSE)
-- Transformers.js (Apache-2.0, vendor/transformers/LICENSE)
-- ONNX Runtime Web (MIT, vendor/onnxruntime-web/LICENSE)
+Software served from this site
+- Agent runtime, assistant styles, bridge page and starter templates: cognizant-ai-labs/agentic-web,
+  https://github.com/cognizant-ai-labs/agentic-web, commit a54a1e499ad0f8166752795cb13210b87b4eb0e9
+  (Apache-2.0, runtime/LICENSE.txt). runtime/ is unchanged. We changed the templates behind
+  site.js, site-actions.js, bridge/bridge-actions.js and synthetic_panel.hocon.
+- Transformers.js 4.3.2 (Apache-2.0, vendor/transformers/LICENSE). Its file also holds
+  @huggingface/jinja 0.5.13 (MIT, vendor/transformers/LICENSE-jinja) and ONNX Runtime's JavaScript
+- ONNX Runtime Web 1.31.0-dev.20260914-8d85527a0 (MIT, vendor/onnxruntime-web/LICENSE). The libraries
+  compiled into it are credited in vendor/onnxruntime-web/ThirdPartyNotices.txt.
+- Archivo typeface (SIL Open Font License 1.1, fonts/LICENSE)
+
+Earlier version
+The first version of this site scored the reactions of three simulated readers with Semantic
+Similarity Rating: Benjamin F. Maier et al., "LLMs Reproduce Human Purchase Intent via Semantic
+Similarity Elicitation of Likert Ratings", https://arxiv.org/abs/2510.08338v3. That study is about
+surveys on personal-care products. Our finding that simulated readers did not predict headline
+clicks is about our panel, voiced by the model we run ourselves, and these tests. It is not about
+the paper's surveys.
