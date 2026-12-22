@@ -1,0 +1,40 @@
+# Synthetic Panel
+
+> Which of 2 to 8 headlines for one article will readers click? A small model that learned from 4,993 real headline tests answers. Free, no key, no account.
+
+Commit to your own pick before you ask, and send it first. The answer says which headline to run and how often the panel was right when it was this sure. On a toss-up, keep your pick. It judges clicks, not truth, so check each headline against the story yourself. It is for article headlines. Do not use it for email subject lines, where it made two of three chatbots worse. Its agent refuses them, but the form on the page and the terminal version cannot tell.
+
+## Ask from a terminal
+
+Tested with Node 24. Save these files, keeping their folders:
+
+- https://startupbros-com.github.io/synthetic-panel-agent/second-opinion.mjs
+- https://startupbros-com.github.io/synthetic-panel-agent/js/second-opinion.mjs
+- https://startupbros-com.github.io/synthetic-panel-agent/js/reader-judge.mjs
+- https://startupbros-com.github.io/synthetic-panel-agent/models/reader-judge/config.json
+- https://startupbros-com.github.io/synthetic-panel-agent/models/reader-judge/tokenizer.json
+- https://startupbros-com.github.io/synthetic-panel-agent/models/reader-judge/tokenizer_config.json
+- https://startupbros-com.github.io/synthetic-panel-agent/models/reader-judge/onnx/model_quantized.onnx
+
+Then, in the folder that holds the first one:
+
+    npm install @huggingface/transformers@4.3.2
+    node second-opinion.mjs "Your pick" "Another headline" "A third one"
+
+It prints JSON: `verdict` (`agree`, `switch` or `toss_up`), the headline to `run`, `right_percent`, `why`, and the full `ranking`, where the panel's favorite scores 100.
+
+## Ask from a browser
+
+Open https://startupbros-com.github.io/synthetic-panel-agent/ and paste headlines under "Now try your own", one per line.
+
+## Ask from an open agentic website
+
+Add this network URL to one of your agents' tools, and https://startupbros-com.github.io to `allowed_peers` in your agent-manifest.json:
+
+    https://startupbros-com.github.io/synthetic-panel-agent/synthetic_panel
+
+## More
+
+- [README](https://startupbros-com.github.io/synthetic-panel-agent/README.md): the shared action, how good it is and where it fails
+- [Agent manifest](https://startupbros-com.github.io/synthetic-panel-agent/agent-manifest.json)
+- [Story Desk](https://startupbros.github.io/agentic-web-caller-check/): another site whose agent asks this panel

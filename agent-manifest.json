@@ -3,17 +3,17 @@
   "networks": [
     {
       "name": "synthetic_panel",
-      "front_man": "panel_moderator",
+      "front_man": "panel_host",
       "hocon": "./synthetic_panel.network.json",
-      "description": "Compare two or three versions of a headline, subject line or offer with three synthetic personas, scored in your browser with Semantic Similarity Rating. Start with 'Interview only:' for reactions without scores.",
+      "description": "A second opinion on which headline readers will click, learned from 4,993 real headline tests.",
       "tags": [
         "agentified-website"
       ],
       "sample_queries": [
-        "Which headline works better: \"Track customer requests in one place.\" or \"Turn scattered customer requests into a prioritized product roadmap.\"?",
-        "Compare these email subject lines: \"Your roadmap, minus the guesswork\" and \"3 ways to stop building the wrong features\".",
-        "Run the panel on the versions I saved on the page.",
-        "What conversion rate will this headline get?"
+        "Which headline should I run? \"City plants 4,000 trees on school grounds\" or \"These schoolyards used to hit 120 degrees. Then the trees went in.\"",
+        "Check the headlines I typed on this page.",
+        "Write four headlines for a story about a library that lends out tools, then tell me which one to run.",
+        "Which email subject line will get more opens?"
       ]
     }
   ],
@@ -26,27 +26,27 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Local agents and page-local actions only. Other sites may call this panel's scorer through its action bridge."
+    "note": "This panel calls no other site. Any site may call it, and may use its second_opinion action through the bridge."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
     "network": "synthetic_panel",
-    "front_man": "panel_moderator",
+    "front_man": "panel_host",
     "available": false,
     "reason": "This is a static bundle; a public MCP facade requires an application host."
   },
   "theme": {
-    "primary": "#3b4ea8"
+    "primary": "#111111"
   },
   "linking": {
     "protocol": "nsdeploy-link/v1",
     "exports": [
       {
         "network": "synthetic_panel",
-        "front_man": "panel_moderator",
+        "front_man": "panel_host",
         "aliases": [
           "synthetic_panel",
-          "panel_moderator"
+          "panel_host"
         ],
         "url": "synthetic_panel"
       }
@@ -69,9 +69,8 @@
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
-      "get_panel_state",
-      "set_variants",
-      "score_reactions"
+      "get_headlines",
+      "second_opinion"
     ]
   }
 }

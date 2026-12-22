@@ -3,157 +3,127 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Synthetic Panel</title>
-    <meta name="description" content="Compare two or three versions of a headline, subject line or offer with three synthetic personas. Their reactions are scored in your browser with Semantic Similarity Rating.">
+    <title>Synthetic Panel: a second opinion on your headline</title>
+    <meta name="description" content="Which headline will readers click? A second opinion for editors and their AI agents, learned from 4,993 real headline tests.">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="alternate" href="llms.txt" type="text/plain" title="For AI agents without a browser">
+    <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assistant.css">
-    <script type="module" src="js/panel.mjs"></script>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="js/page.mjs"></script>
     <script type="module" src="site.js"></script>
   </head>
   <body>
     <header class="masthead">
-      <p class="wordmark"><span aria-hidden="true"></span> Synthetic Panel</p>
-      <nav aria-label="On this page"><a href="#network">For agent builders</a></nav>
+      <a class="wordmark" href="#game">Synthetic Panel</a>
+      <nav aria-label="On this page"><a href="#yours">Test yours</a><a href="#agents">For agents</a></nav>
     </header>
 
     <main>
-      <section id="sample" class="hero" aria-labelledby="sample-heading">
-        <div class="hero-main">
-          <p class="eyebrow">Copy testing with synthetic readers</p>
-          <h1 id="sample-heading">What would make you skip this email?</h1>
-          <p class="lede">A bike shop wants more Saturday bookings. Its newsletter editor calls this site to score two subject lines. See what happens when you leave out one reader.</p>
-          <div class="hero-actions">
-            <a class="demo-link" href="https://startupbros.github.io/agentic-web-caller-check/" rel="noreferrer">Try the bike shop demo</a>
-            <a class="secondary-action" href="#versions">Test your own copy</a>
+      <section id="game" aria-labelledby="game-heading">
+        <h1 id="game-heading">Which headline got <mark>more clicks?</mark></h1>
+        <p class="lede">Real readers saw one or the other. Pick the winner, and see if you beat the panel: a small AI that learned from tests like this one.</p>
+        <div id="round" class="round">
+          <div class="cards">
+            <button id="card-a" class="headline-card" type="button"><span class="headline" data-text></span><span class="tray" data-tray></span><span class="count"><span data-count></span><span data-who></span></span></button>
+            <button id="card-b" class="headline-card" type="button"><span class="headline" data-text></span><span class="tray" data-tray></span><span class="count"><span data-count></span><span data-who></span></span></button>
           </div>
-          <p class="hero-note">Both demos score saved reactions in your browser. No key needed. First download: 45 MB. New interviews require your own AI provider.</p>
+          <div id="crowd" class="crowd" aria-hidden="true"></div>
         </div>
-        <div class="sample-brief">
-          <p class="eyebrow">On this site</p>
-          <p class="brief-title">One product.<br>Three headlines.</p>
-          <p>How should a roadmap tool describe itself to software teams? Find the reader who disagrees with the top score.</p>
-          <button id="sample-button" type="button" class="primary">Score sample headlines</button>
-          <p id="score-status" class="status" role="status"></p>
+        <div class="game-foot">
+          <p id="round-status" class="round-status" role="status">Loading the first pair…</p>
+          <button id="next-round" class="primary" type="button" hidden>Next pair</button>
         </div>
       </section>
 
-      <section id="results" class="card" aria-labelledby="results-heading" hidden>
-        <header class="results-header">
-          <p class="eyebrow">Panel readout</p>
-          <h2 id="results-heading" tabindex="-1">What to test next</h2>
-          <p id="results-kind" class="muted"></p>
-        </header>
-        <div id="results-decision" class="decision-grid"></div>
-        <p id="results-verdict" class="verdict"></p>
-        <p class="muted">These scores compare versions in this run. They do not predict conversion or survey results.</p>
-        <p id="results-source" class="muted"></p>
-        <h3>Ranking</h3>
-        <div class="table-wrap">
-          <table class="ranking">
-            <thead><tr><th scope="col">Rank</th><th scope="col">Version</th><th scope="col">Copy</th><th scope="col">Score (1–5)</th><th scope="col"><span class="visually-hidden">Bar</span></th></tr></thead>
-            <tbody id="results-ranking"></tbody>
-          </table>
+      <section id="yours" class="split" aria-labelledby="yours-heading">
+        <div>
+          <h2 id="yours-heading">Now try your own</h2>
+          <form id="yours-form">
+            <label for="headlines">Headlines for one article, one per line</label>
+            <textarea id="headlines" rows="6" spellcheck="true">City council approves bus shelter project
+She waited in the rain for 11 years. Then she built the bus shelter herself.
+New bus shelter opens on Route 9</textarea>
+            <button id="ask" class="primary" type="submit">Get a second opinion</button>
+            <p class="hint">Runs in your browser and sends your headlines nowhere. First use downloads about 40 MB.</p>
+          </form>
         </div>
-        <h3>Score by persona</h3>
-        <div class="table-wrap">
-          <table class="personas">
-            <thead id="results-persona-head"></thead>
-            <tbody id="results-personas"></tbody>
-          </table>
+        <div id="answer" class="answer" aria-live="polite">
+          <p class="answer-empty">The panel’s pick shows up here.</p>
         </div>
-        <h3>Distribution over the 1–5 scale (1 = would pass, 5 = ready to act), averaged over the personas</h3>
-        <div id="results-dists" class="dists"></div>
-        <h3>Every reaction</h3>
-        <div id="results-reactions"></div>
       </section>
 
-      <section id="versions" class="card" aria-labelledby="versions-heading">
-        <h2 id="versions-heading">Test your own copy</h2>
-        <p>New interviews use your AI provider and may cost credits. Connect in <a href="#assistant">AI model settings</a>. Add two or three versions, then save and review the request before pressing Send. Scoring runs in your browser.</p>
-        <p class="privacy-note"><strong>Use shareable copy only.</strong> When you send the request, your copy, background and chat go to the AI provider you select. Sample scoring sends no copy or reactions to a model provider.</p>
-        <form id="versions-form" onsubmit="return false">
-          <label for="stimulus-type">Kind of copy</label>
-          <select id="stimulus-type">
-            <option value="headline">Headline</option>
-            <option value="email_subject">Email subject line</option>
-            <option value="offer">Offer</option>
-            <option value="value_prop">Value proposition</option>
-            <option value="cta">Call to action</option>
-            <option value="price">Price</option>
-            <option value="other">Other short message</option>
-          </select>
-          <label for="context-input">Background (optional, up to 300 characters)</label>
-          <textarea id="context-input" rows="2" maxlength="300" placeholder="Who the page is for, such as: a project tool for small product teams"></textarea>
-          <label for="version-1">Version 1</label>
-          <textarea id="version-1" rows="2" maxlength="600"></textarea>
-          <label for="version-2">Version 2</label>
-          <textarea id="version-2" rows="2" maxlength="600"></textarea>
-          <label for="version-3">Version 3 (optional)</label>
-          <textarea id="version-3" rows="2" maxlength="600"></textarea>
-          <div class="buttons">
-            <button id="ask-panel" type="button" class="primary">Save and ask the panel</button>
-            <button id="save-versions" type="button">Save only</button>
+      <section id="proof" class="split" aria-labelledby="proof-heading">
+        <div>
+          <h2 id="proof-heading">A second look didn’t help. Asking the panel did.</h2>
+          <p>Four chatbots picked headlines for <span id="proof-stories">the same</span> real tests the panel had never seen. Then we had them look again, once on their own and once with the panel’s answer.</p>
+          <p>On their own, none of them clearly improved. With the panel, all four did. The headlines they chose had drawn 3% to 9% more clicks.</p>
+          <dl id="proof-example" class="changed">
+            <dt>Codex picked this, looked again and kept it</dt>
+            <dd><q class="headline">How This Teenaged Girl Outdid Tech Corporations Across The Globe</q> <span>21 clicks per 1,000 views</span></dd>
+            <dt>Then it saw the panel’s answer and switched</dt>
+            <dd><q class="headline">This Teenaged Girl Just Took High School Science Fairs To A WHOLE New Level</q> <span>33 clicks per 1,000 views</span></dd>
+          </dl>
+          <p class="hint">One of 736 picks Codex changed. 68 clearly drew more clicks, 38 clearly fewer. The rest were too close to call.</p>
+        </div>
+        <div>
+          <p id="proof-key" class="key" hidden><strong>Extra clicks over picking at random</strong> <span class="alone">second look alone</span> <span class="asked">with the panel’s answer</span></p>
+          <div id="proof-chart"></div>
+          <button id="rerun" type="button" hidden>Run the test in your browser</button>
+          <p id="rerun-status" class="hint" role="status"></p>
+        </div>
+      </section>
+
+      <section id="agents" class="split" aria-labelledby="agents-heading">
+        <div>
+          <h2 id="agents-heading">Your agent can ask, too</h2>
+          <p>Any open agentic website can call this panel. Its agent commits to a pick, then asks here before it answers you.</p>
+          <p><a class="demo-link" href="https://startupbros.github.io/agentic-web-caller-check/">See another site do it</a></p>
+        </div>
+        <div>
+          <label for="network-url">Network URL</label>
+          <div class="copy-row">
+            <input id="network-url" readonly value="https://startupbros-com.github.io/synthetic-panel-agent/synthetic_panel">
+            <button id="copy-url" type="button">Copy</button>
           </div>
-          <p id="form-status" class="status" role="status"></p>
-        </form>
+          <p class="hint">Agents find it through <a href="agent-manifest.json">agent-manifest.json</a>. The shared action is <code>second_opinion</code>. An agent without a browser can start at <a href="llms.txt">llms.txt</a>.</p>
+        </div>
       </section>
 
-      <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask the panel</h2>
-        <p>The moderator interviews Alex, Priya and Jordan once per version, then scores every reaction on this page.</p>
-        <p class="assistant-note">Your messages and the copy you test go to the LLM provider you choose in the settings below. Nothing is sent to this site, which has no server.</p>
-        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Or talk to the panel’s own agent</h2>
+        <p>Paste your headlines and the story. It asks the panel, then checks that the story keeps the winner’s promise. It can write headlines, too. It uses your own AI provider, so your messages go there, not to us.</p>
+        <details>
+          <summary>Open the chat</summary>
+          <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. The rest of the page still works.</p>
+          <div id="agent-app">
+            <div data-ns-slot="header"></div>
+            <div class="assistant-panels">
+              <div data-ns-slot="chat"></div>
+              <div data-ns-slot="agents"></div>
+            </div>
+            <div data-ns-slot="settings"></div>
           </div>
-          <div data-ns-slot="settings"></div>
+        </details>
+      </section>
+
+      <details id="method" class="method">
+        <summary>How it works, and where it fails</summary>
+        <div id="method-body">
+          <p>A small language model (e5-small, 34 MB) learned from 4,993 randomized headline tests that Upworthy ran on 78 million page views between January 2013 and April 2015. Each test showed different headlines for the same story to different readers. Your headlines are scored in your browser. Your own pick never changes the scores.</p>
+          <ul>
+            <li><strong>It knows one publisher, about ten years ago.</strong> We found only ten published tests from other news sites. It picked six winners. The best two chatbots picked nine and eight.</li>
+            <li><strong>It likes a tease.</strong> An AI editor who didn’t know which was which said 31% of its changes to Codex’s picks hid a key fact. Those brought more than half of the extra clicks. Make sure the winner still tells readers enough.</li>
+            <li><strong>It knows clicks, not truth.</strong> Check that the story keeps the headline’s promise. The panel’s own agent does this when you give it the story.</li>
+            <li><strong>It isn’t for email subject lines.</strong> On 98 published email tests it picked 64 winners. Two chatbots picked 72 and 76. Its agent turns them down, but the box above can’t tell what you paste.</li>
+            <li><strong>Alone, it is no better than the best chatbot.</strong> It beat Claude Opus 5.6, Sonnet 5.6 and Haiku 5.5. Against OpenAI Codex (gpt-6.3-astra) it was about even.</li>
+            <li><strong>It is often unsure.</strong> When two headlines score within 10% of each other, it calls a toss-up.</li>
+            <li><strong>The game is easier than real life.</strong> Its 30 pairs come from tests the panel never trained on, and each had a clear winner. Most real tests don’t.</li>
+          </ul>
+          <p>We first built this panel from simulated readers. Voiced by the model we run ourselves, they were right <span id="readers-share"></span> of the time against real clicks, so we replaced them.</p>
+          <p class="hint">Data: <a href="https://osf.io/jd64p/">Upworthy Research Archive</a>, Matias, Munger, Le Quere and Ebersole, 2021, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="NOTICE.txt">Credits and licenses</a>.</p>
         </div>
-      </section>
-
-      <section id="panel" class="card" aria-labelledby="panel-heading">
-        <h2 id="panel-heading">The panel</h2>
-        <p>The three example personas from synthetic-panel, with their own words as the interview prompt.</p>
-        <ul class="personas-list">
-          <li><strong>Alex Chen</strong>, 34, SaaS founder, Austin, Texas. Married, one child.</li>
-          <li><strong>Priya Nair</strong>, 29, professional skills learner, Chicago, Illinois. Single.</li>
-          <li><strong>Jordan Ellis</strong>, 46, local-services customer, Raleigh, North Carolina. Partnered, two children.</li>
-        </ul>
-      </section>
-
-      <section id="method" class="card" aria-labelledby="method-heading">
-        <h2 id="method-heading">How the scoring works, and its limits</h2>
-        <p>Each reaction is embedded with all-MiniLM-L6-v2 and compared with three sets of five anchor statements, one for each point of a 1–5 scale, from "I would definitely pass on this" (1) to "I would be highly inclined to take the next step soon" (5). In each set the similarities become a probability for each point; the three sets are averaged, and the score is the mean of that distribution. This is Semantic Similarity Rating (SSR), ported from synthetic-panel's Python code and checked against its output: on the saved sample run the browser scores match within 0.0034.</p>
-        <p>The SSR paper (Maier et al., 2025) reports that, on 57 personal-care product surveys with 9,300 human responses, SSR reached 90% of human test-retest reliability with realistic response distributions (KS similarity above 0.85). That was measured with the paper's own anchors, products and models, not with this site's.</p>
-        <p>synthetic-panel's own limits apply here:</p>
-        <blockquote>
-          <p>Results are most reliable as relative comparisons among variants tested in the same run, with the same personas, anchors, embedding model, and temperature settings.</p>
-          <p>v1 reports relative preference signals. Absolute scores are directional.</p>
-          <p>Synthetic responses inherit the strengths and weaknesses of the AI agent that generated them.</p>
-        </blockquote>
-      </section>
-
-      <section id="network" class="card" aria-labelledby="network-heading">
-        <p class="eyebrow">For agent builders</p>
-        <h2 id="network-heading">Use the panel from another site</h2>
-        <p>Give your caller the network URL below, not a link to a web page. After consent, its runtime reads <a href="./agent-manifest.json">the directory</a> and runs <a href="./synthetic_panel.network.json">the moderator and three interviewers</a> on the caller’s model. The <code>score_reactions</code> action scores supplied reactions through the cross-origin bridge in the visitor’s browser; it does not generate interviews or send reactions to a model provider.</p>
-        <p>For remote scoring, use a runtime that exposes bridge reads as agent tools. <a href="https://github.com/cognizant-ai-labs/agentic-web/tree/0fcb1164e6bc8e0e24378d93226002e929231d9a/skills/agentify-website/runtime">This tested version</a> does. The launch version loads the network but treats the scorer as a REST tool and can’t run it.</p>
-        <p>Just want objections? Start the request with <strong>Interview only:</strong> and supply two or three versions. The moderator asks for reactions without requesting scores. For example:</p>
-        <blockquote>Interview only: Compare these email subjects: “Reserve a library study room for free” and “A quiet desk is waiting at the library”. What might stop someone from opening the email?</blockquote>
-        <label for="network-url">Panel network URL</label>
-        <div class="network-control">
-          <input id="network-url" type="text" readonly value="https://startupbros-com.github.io/synthetic-panel-agent/synthetic_panel" spellcheck="false">
-          <button id="copy-network" type="button">Copy URL</button>
-        </div>
-        <p id="network-status" class="status" role="status"></p>
-      </section>
+      </details>
     </main>
-
-    <footer class="credits">
-      <p>Research: B. F. Maier et al., <a href="https://arxiv.org/abs/2510.08338v3">LLMs Reproduce Human Purchase Intent via Semantic Similarity Elicitation of Likert Ratings</a> (2025 preprint). Python implementation and personas: <a href="https://github.com/StartupBros-com/synthetic-panel">synthetic-panel</a> (MIT). Agent runtime: <a href="https://github.com/cognizant-ai-labs/agentic-web">Cognizant AI Lab</a>. Embeddings: all-MiniLM-L6-v2, ONNX export by Xenova. <a href="./NOTICE.txt">Credits and licenses</a> · <a href="https://github.com/StartupBros-com/synthetic-panel-agent">Website source</a></p>
-    </footer>
   </body>
 </html>
